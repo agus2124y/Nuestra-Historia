@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nuestra Historia 💖</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #1a1025;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 10px;
+    }
+    #hud {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #2b193d;
+      border: 3px solid #ff7aa2;
+      border-bottom: none;
+      font-size: 13px;
+      font-weight: bold;
+      gap: 6px;
+    }
+    .hud-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .hud-btn {
+      background: #ffd166;
+      color: #1a1025;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    #musicBtn {
+      background: #ff7aa2;
+      color: #1a1025;
+    }
+    canvas {
+      background: #7ec850;
+      border: 3px solid #ff7aa2;
+      image-rendering: pixelated;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      display: block;
+    }
+    #controls {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 58px);
+      grid-template-rows: repeat(2, 50px);
+      gap: 6px;
+      user-select: none;
+    }
+    .btn {
+      background: #ff7aa2;
+      border: 3px solid #fff;
+      border-radius: 10px;
+      color: #1a1025;
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn:active { transform: scale(0.94); background: #ffb3c6; }
+    #up { grid-column: 2; grid-row: 1; }
+    #left { grid-column: 1; grid-row: 2; }
+    #down { grid-column: 2; grid-row: 2; }
+    #right { grid-column: 3; grid-row: 2; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 8, 25, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 20;
+      overflow-y: auto;
+    }
+    .card {
+      background: #fff5f8;
+      color: #2b193d;
+      border: 4px solid #ff4d88;
+      border-radius: 14px;
+      max-width: 430px;
+      width: 100%;
+      padding: 18px;
+      text-align: center;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .card h2 { font-size: 18px; margin-bottom: 10px; color: #d62865; }
+    .card img {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid #ff7aa2;
+      margin-bottom: 10px;
+    }
+    .card p { font-size: 14px; line-height: 1.45; margin-bottom: 14px; white-space: pre-line; }
+    .action-btn {
+      background: #ff4d88;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 4px;
+    }
+    .secondary-btn { background: #2b193d; }
+
+    .editor-form { text-align: left; font-size: 13px; }
+    .editor-group {
+      background: #ffe5ec;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ff8fab;
+    }
+    .editor-group h3 { font-size: 14px; color: #b5179e; margin-bottom: 6px; }
+    label { display: block; font-weight: bold; margin-top: 6px; margin-bottom: 2px; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #ff7aa2;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    textarea { resize: vertical; min-height: 54px; }
+    .row-colors { display: flex; gap: 10px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+    input[type="color"] { width: 42px; height: 28px; border: none; cursor: pointer; }
+    small { color: #590d22; display: block; margin-top: 3px; font-size: 11px; line-height: 1.3; }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <span id="titleText">Para vos 💖</span>
+    <span id="counter">Recuerdos: 0/4</span>
+    <div class="hud-actions">
+      <button id="musicBtn" class="hud-btn" onclick="toggleMusic()" title="Te Amo y Más">🎵 Play</button>
+      <button id="editBtn" class="hud-btn" onclick="openEditor()">✏️ Editar</button>
+    </div>
+  </div>
+
+  <canvas id="game" width="320" height="320"></canvas>
+
+  <div id="controls">
+    <div class="btn" id="up">▲</div>
+    <div class="btn" id="left">◀</div>
+    <div class="btn" id="down">▼</div>
+    <div class="btn" id="right">▶</div>
+  </div>
+
+  <!-- Audio de fondo (si subes te-amo-y-mas.mp3 junto al index.html o pegas un link MP3 en el editor) -->
+  <audio id="bgAudio" loop preload="auto"></audio>
+
+  <div id="modal" class="overlay">
+    <div class="card">
+      <h2 id="mTitle">Título</h2>
+      <img id="mImg" src="" alt="Recuerdo" />
+      <p id="mText">Texto</p>
+      <button class="action-btn" onclick="closeModal()">Seguir explorando ❤️</button>
+    </div>
+  </div>
+
+  <div id="editorModal" class="overlay">
+    <div class="card editor-form">
+      <h2 style="text-align:center;">✏️ Personalizar Juego</h2>
+
+      <div class="editor-group">
+        <h3>🎵 Música de fondo: "Te Amo y Más"</h3>
+        <label>Archivo local o enlace directo (.mp3):</label>
+        <input type="text" id="edMusicUrl" placeholder="te-amo-y-mas.mp3 o https://..." />
+        <small>Por defecto suena la melodía chiptune de "Te Amo y Más" integrada. Si tienes el MP3 original, ponlo en la misma carpeta con el nombre <b>te-amo-y-mas.mp3</b> o pega su link arriba.</small>
+      </div>
+
+      <div class="editor-group">
+        <h3>General y Personajes</h3>
+        <label>Título arriba del juego:</label>
+        <input type="text" id="edTitle" />
+
+        <div class="row-colors">
+          <div>
+            <label>Pelo Ella:</label>
+            <input type="color" id="edP1Hair" />
+          </div>
+          <div>
+            <label>Ropa Ella:</label>
+            <input type="color" id="edP1Shirt" />
+          </div>
+          <div>
+            <label>Pelo Él:</label>
+            <input type="color" id="edP2Hair" />
+          </div>
+          <div>
+            <label>Ropa Él:</label>
+            <input type="color" id="edP2Shirt" />
+          </div>
+        </div>
+      </div>
+
+      <div id="edMemoriesContainer"></div>
+
+      <div class="editor-group">
+        <h3>💌 Carta Final</h3>
+        <label>Título de la carta:</label>
+        <input type="text" id="edLetterTitle" />
+        <label>Foto final (subir imagen o pegar link):</label>
+        <input type="file" accept="image/*" onchange="handleFileUpload(event, 'edLetterImg')" />
+        <input type="text" id="edLetterImg" placeholder="Pega enlace de imagen o sube arriba" style="margin-top:4px;" />
+        <label>Mensaje de la carta:</label>
+        <textarea id="edLetterText"></textarea>
+      </div>
+
+      <div style="text-align:center; margin-top:12px;">
+        <button class="action-btn" onclick="saveAndApply()">💾 Guardar y Jugar</button>
+        <button class="action-btn secondary-btn" onclick="copyShareLink()">🔗 Copiar link para ella</button>
+        <button class="action-btn secondary-btn" onclick="closeEditor()">Cerrar</button>
+      </div>
+      <small id="shareStatus" style="text-align:center; margin-top:6px; font-weight:bold;"></small>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      tituloJuego: "Para vos 💖",
+      musicaUrl: "te-amo-y-mas.mp3",
+      p1Hair: "#5c3a21",
+      p1Shirt: "#ff4d88",
+      p2Hair: "#2b2d42",
+      p2Shirt: "#4361ee",
+      recuerdos: [
+        { x: 60, y: 70, titulo: "1. Donde empezó todo ✨", imagen: "", texto: "El día que nos conocimos y todo cambió para bien." },
+        { x: 250, y: 80, titulo: "2. Nuestra cita favorita 🍕", imagen: "", texto: "Esa salida que siempre recuerdo con una sonrisa." },
+        { x: 70, y: 240, titulo: "3. Ese momento único 😂", imagen: "", texto: "Nuestro chiste interno favorito." },
+        { x: 240, y: 230, titulo: "4. Lo que más amo de vos 💕", imagen: "", texto: "Tu forma de ser y cómo iluminás mis días." }
+      ],
+      cartaFinal: {
+        titulo: "💌 Carta para vos",
+        imagen: "",
+        texto: "Juntaste todos nuestros recuerdos.\n\nGracias por cada momento juntos y por ser mi persona favorita.\n\nTe amo y más ❤️"
+      }
+    };
+
+    function loadConfig() {
+      try {
+        const hash = window.location.hash;
+        if (hash.startsWith("#data=")) {
+          const decoded = decodeURIComponent(escape(atob(hash.slice(6))));
+          return JSON.parse(decoded);
+        }
+        const saved = localStorage.getItem("lovecade_custom_v2");
+        if (saved) return JSON.parse(saved);
+      } catch (e) { console.error(e); }
+      return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+
+    let CONFIG = loadConfig();
+
+    if (new URLSearchParams(window.location.search).get("play") === "1") {
+      document.getElementById("editBtn").style.display = "none";
+    }
+
+    // =========================================================
+    // SISTEMA DE MÚSICA: MP3 ("te-amo-y-mas.mp3") O MELODÍA MIDI
+    // =========================================================
+    const bgAudio = document.getElementById("bgAudio");
+    const musicBtn = document.getElementById("musicBtn");
+    let isPlaying = false;
+    let useSynth = false;
+    let audioCtx = null;
+    let synthTimer = null;
+    let noteIndex = 0;
+
+    // Melodía estilo cajita musical / pixel art inspirada en "Te Amo y Más"
+    // [frecuencia Hz, duración en ms]
+    const MELODY = [
+      // "Mi amor yo te amo..."
+      [329.63, 320], [392.00, 320], [440.00, 480], [392.00, 320],
+      [329.63, 320], [293.66, 320], [261.63, 640], [0, 160],
+      // "...y más de lo que puedes imaginar"
+      [293.66, 320], [329.63, 320], [392.00, 480], [440.00, 320],
+      [493.88, 320], [523.25, 480], [493.88, 320], [440.00, 640], [0, 160],
+      // Estribillo romántico
+      [523.25, 320], [587.33, 320], [659.25, 560], [587.33, 280],
+      [523.25, 320], [493.88, 320], [440.00, 560], [392.00, 280],
+      [440.00, 320], [523.25, 320], [493.88, 480], [392.00, 320],
+      [329.63, 720], [0, 320]
+    ];
+
+    function playSynthStep() {
+      if (!isPlaying || !useSynth) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const [freq, dur] = MELODY[noteIndex];
+      if (freq > 0) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur / 1000) * 0.95);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur / 1000);
+      }
+
+      noteIndex = (noteIndex + 1) % MELODY.length;
+      synthTimer = setTimeout(playSynthStep, dur);
+    }
+
+    function startMusic() {
+      if (isPlaying) return;
+      isPlaying = true;
+      musicBtn.textContent = "⏸️ Música";
+
+      const src = (CONFIG.musicaUrl || "").trim();
+      if (src !== "") {
+        bgAudio.src = src;
+        bgAudio.volume = 0.6;
+        bgAudio.play().then(() => {
+          useSynth = false;
+        }).catch(() => {
+          // Si no existe el archivo MP3 local o falla el enlace, usa la melodía integrada
+          useSynth = true;
+          playSynthStep();
+        });
+      } else {
+        useSynth = true;
+        playSynthStep();
+      }
+    }
+
+    function stopMusic() {
+      isPlaying = false;
+      musicBtn.textContent = "🎵 Play";
+      bgAudio.pause();
+      clearTimeout(synthTimer);
+    }
+
+    function toggleMusic() {
+      if (isPlaying) stopMusic();
+      else startMusic();
+    }
+
+    // Inicia la música automáticamente al primer toque o tecla del jugador
+    function autoStartOnFirstGesture() {
+      if (!isPlaying) startMusic();
+      window.removeEventListener("pointerdown", autoStartOnFirstGesture);
+      window.removeEventListener("keydown", autoStartOnFirstGesture);
+    }
+    window.addEventListener("pointerdown", autoStartOnFirstGesture);
+    window.addEventListener("keydown", autoStartOnFirstGesture);
+    // =========================================================
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const player = { x: 152, y: 152, size: 16, speed: 2.2 };
+    const partner = { x: 152, y: 40, size: 16, unlocked: false };
+    const keys = {};
+    let paused = false;
+    let letterShown = false;
+    let items = [];
+
+    function resetGameState() {
+      document.getElementById("titleText").textContent = CONFIG.tituloJuego;
+      player.x = 152; player.y = 152;
+      partner.unlocked = false;
+      letterShown = false;
+      items = CONFIG.recuerdos.map(r => ({ ...r, collected: false }));
+      updateCounter();
+    }
+
+    function updateCounter() {
+      const count = items.filter(i => i.collected).length;
+      document.getElementById("counter").textContent = `Recuerdos: ${count}/${items.length}`;
+      if (count === items.length) partner.unlocked = true;
+    }
+
+    function openModal(title, img, text, btnText = "Seguir explorando ❤️") {
+      paused = true;
+      document.getElementById("mTitle").textContent = title;
+      const imgEl = document.getElementById("mImg");
+      if (img && img.trim() !== "") {
+        imgEl.src = img;
+        imgEl.style.display = "block";
+      } else {
+        imgEl.style.display = "none";
+      }
+      document.getElementById("mText").textContent = text;
+      document.querySelector("#modal button").textContent = btnText;
+      document.getElementById("modal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+      paused = false;
+    }
+
+    function openEditor() {
+      paused = true;
+      document.getElementById("edMusicUrl").value = CONFIG.musicaUrl || "te-amo-y-mas.mp3";
+      document.getElementById("edTitle").value = CONFIG.tituloJuego;
+      document.getElementById("edP1Hair").value = CONFIG.p1Hair;
+      document.getElementById("edP1Shirt").value = CONFIG.p1Shirt;
+      document.getElementById("edP2Hair").value = CONFIG.p2Hair;
+      document.getElementById("edP2Shirt").value = CONFIG.p2Shirt;
+
+      const container = document.getElementById("edMemoriesContainer");
+      container.innerHTML = "";
+      CONFIG.recuerdos.forEach((rec, idx) => {
+        const safeTitle = rec.titulo.replace(/"/g, "&quot;");
+        const safeImg = (rec.imagen || "").replace(/"/g, "&quot;");
+        container.innerHTML += `
+          <div class="editor-group">
+            <h3>💖 Recuerdo ${idx + 1}</h3>
+            <label>Título:</label>
+            <input type="text" id="edRecTitle${idx}" value="${safeTitle}" />
+            <label>Foto (subir desde galería o pegar enlace):</label>
+            <input type="file" accept="image/*" onchange="handleFileUpload(event, 'edRecImg${idx}')" />
+            <input type="text" id="edRecImg${idx}" value="${safeImg}" placeholder="Pega enlace de imagen o sube arriba" style="margin-top:4px;" />
+            <label>Texto del recuerdo:</label>
+            <textarea id="edRecText${idx}">${rec.texto}</textarea>
+          </div>
+        `;
+      });
+
+      document.getElementById("edLetterTitle").value = CONFIG.cartaFinal.titulo;
+      document.getElementById("edLetterImg").value = CONFIG.cartaFinal.imagen || "";
+      document.getElementById("edLetterText").value = CONFIG.cartaFinal.texto;
+      document.getElementById("shareStatus").textContent = "";
+      document.getElementById("editorModal").style.display = "flex";
+    }
+
+    function closeEditor() {
+      document.getElementById("editorModal").style.display = "none";
+      paused = false;
+    }
+
+    function handleFileUpload(event, targetInputId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const c = document.createElement("canvas");
+          const maxW = 240;
+          const scale = maxW / img.width;
+          c.width = maxW;
+          c.height = img.height * scale;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          document.getElementById(targetInputId).value = c.toDataURL("image/jpeg", 0.65);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function collectFormData() {
+      CONFIG.musicaUrl = document.getElementById("edMusicUrl").value.trim();
+      CONFIG.tituloJuego = document.getElementById("edTitle").value || "Para vos 💖";
+      CONFIG.p1Hair = document.getElementById("edP1Hair").value;
+      CONFIG.p1Shirt = document.getElementById("edP1Shirt").value;
+      CONFIG.p2Hair = document.getElementById("edP2Hair").value;
+      CONFIG.p2Shirt = document.getElementById("edP2Shirt").value;
+
+      CONFIG.recuerdos.forEach((rec, idx) => {
+        rec.titulo = document.getElementById(`edRecTitle${idx}`).value;
+        rec.imagen = document.getElementById(`edRecImg${idx}`).value;
+        rec.texto = document.getElementById(`edRecText${idx}`).value;
+      });
+
+      CONFIG.cartaFinal.titulo = document.getElementById("edLetterTitle").value;
+      CONFIG.cartaFinal.imagen = document.getElementById("edLetterImg").value;
+      CONFIG.cartaFinal.texto = document.getElementById("edLetterText").value;
+    }
+
+    function saveAndApply() {
+      collectFormData();
+      localStorage.setItem("lovecade_custom_v2", JSON.stringify(CONFIG));
+      stopMusic();
+      startMusic();
+      resetGameState();
+      closeEditor();
+    }
+
+    function copyShareLink() {
+      collectFormData();
+      const jsonStr = JSON.stringify(CONFIG);
+      const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?play=1#data=${encoded}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        document.getElementById("shareStatus").textContent = "✅ ¡Link copiado! Pegalo en WhatsApp y mandáselo.";
+      }).catch(() => {
+        prompt("Copiá este link para enviárselo:", shareUrl);
+      });
+    }
+
+    window.addEventListener("keydown", e => keys[e.key] = true);
+    window.addEventListener("keyup", e => keys[e.key] = false);
+    const bindBtn = (id, key) => {
+      const el = document.getElementById(id);
+      el.addEventListener("pointerdown", e => { e.preventDefault(); keys[key] = true; });
+      el.addEventListener("pointerup", () => keys[key] = false);
+      el.addEventListener("pointerleave", () => keys[key] = false);
+    };
+    bindBtn("up", "ArrowUp");
+    bindBtn("down", "ArrowDown");
+    bindBtn("left", "ArrowLeft");
+    bindBtn("right", "ArrowRight");
+
+    function drawMap() {
+      ctx.fillStyle = "#7ec850";
+      ctx.fillRect(0, 0, 320, 320);
+      ctx.fillStyle = "#e6ccb2";
+      ctx.fillRect(142, 30, 36, 260);
+      ctx.fillRect(40, 142, 240, 36);
+      ctx.fillStyle = "#4ea8de";
+      ctx.fillRect(0, 0, 320, 18);
+      ctx.fillRect(0, 302, 320, 18);
+      const flowers = [[30,45],[280,50],[40,280],[275,275],[110,110],[210,200]];
+      flowers.forEach(([fx, fy]) => {
+        ctx.fillStyle = "#ff4d88"; ctx.fillRect(fx, fy, 4, 4);
+        ctx.fillStyle = "#ffd166"; ctx.fillRect(fx + 1, fy + 1, 2, 2);
+      });
+    }
+
+    function drawAvatar(x, y, hairColor, shirtColor) {
+      ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(x + 2, y + 14, 12, 3);
+      ctx.fillStyle = shirtColor; ctx.fillRect(x + 3, y + 8, 10, 7);
+      ctx.fillStyle = "#ffcdb2"; ctx.fillRect(x + 4, y + 2, 8, 6);
+      ctx.fillStyle = hairColor; ctx.fillRect(x + 3, y, 10, 3);
+    }
+
+    function drawHeart(x, y, collected) {
+      ctx.fillStyle = collected ? "#adb5bd" : "#ff1e56";
+      ctx.fillRect(x + 2, y + 2, 4, 4); ctx.fillRect(x + 8, y + 2, 4, 4);
+      ctx.fillRect(x + 1, y + 4, 12, 4); ctx.fillRect(x + 3, y + 8, 8, 3);
+      ctx.fillRect(x + 5, y + 11, 4, 2);
+    }
+
+    function update() {
+      if (!paused) {
+        if (keys["ArrowUp"] || keys["w"]) player.y -= player.speed;
+        if (keys["ArrowDown"] || keys["s"]) player.y += player.speed;
+        if (keys["ArrowLeft"] || keys["a"]) player.x -= player.speed;
+        if (keys["ArrowRight"] || keys["d"]) player.x += player.speed;
+
+        player.x = Math.max(8, Math.min(320 - player.size - 8, player.x));
+        player.y = Math.max(20, Math.min(300 - player.size, player.y));
+
+        items.forEach(item => {
+          if (Math.hypot(player.x - item.x, player.y - item.y) < 18 && !item.collected) {
+            item.collected = true;
+            updateCounter();
+            openModal(item.titulo, item.imagen, item.texto);
+          }
+        });
+
+        if (partner.unlocked && !letterShown && Math.hypot(player.x - partner.x, player.y - partner.y) < 20) {
+          letterShown = true;
+          openModal(CONFIG.cartaFinal.titulo, CONFIG.cartaFinal.imagen, CONFIG.cartaFinal.texto, "Cerrar carta 💖");
+        }
+      }
+
+      drawMap();
+      items.forEach(item => drawHeart(item.x, item.y, item.collected));
+      if (partner.unlocked) {
+        drawAvatar(partner.x, partner.y, CONFIG.p2Hair, CONFIG.p2Shirt);
+        ctx.fillStyle = "#fff";
+        ctx.font = "10px monospace";
+        ctx.fillText("💌 ¡Vení!", partner.x - 12, partner.y - 4);
+      }
+      drawAvatar(player.x, player.y, CONFIG.p1Hair, CONFIG.p1Shirt);
+      requestAnimationFrame(update);
+    }
+
+    resetGameState();
+    update();
+  </script>
+</body>
+</html>
